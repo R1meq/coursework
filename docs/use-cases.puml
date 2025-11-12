@@ -1,0 +1,64 @@
+@startuml "Use Cases - Online Doctor Appointment System"
+left to right direction
+
+' === ACTORS ===
+actor "Patient" as Patient
+actor "Doctor" as Doctor
+actor "Administrator" as Admin
+
+rectangle "Online Doctor Appointment System" {
+  
+  ' === PATIENT USE CASES ===
+  usecase "Register Patient\n(Name, Phone, Email, DOB)" as UC1
+  usecase "Search Doctors\nby Specialization" as UC2
+  usecase "Book Appointment\n(Select Date & Time)" as UC3
+  usecase "View My Appointments" as UC4
+  usecase "Cancel Appointment" as UC5
+  
+  ' === DOCTOR USE CASES ===
+  usecase "View My Schedule" as UC6
+  usecase "View Appointment History" as UC7
+  
+  ' === ADMINISTRATOR USE CASES ===
+  usecase "Manage Doctors" as UC8
+  usecase "Manage Patients" as UC9
+  usecase "Manage Specializations" as UC10
+  usecase "Manage Schedule" as UC11
+  usecase "Generate Reports" as UC12
+  
+  ' === REPORTS ===
+  usecase "Report: Appointments\nper Day/Month/Doctor" as UC13
+  usecase "Report: Doctor\nWorkload Statistics" as UC14
+  usecase "Report: New Patients\nDynamics" as UC15
+  
+  ' === NOTIFICATIONS ===
+  usecase "Send Email/SMS\nReminders" as UC16
+}
+
+' === PATIENT CONNECTIONS ===
+Patient --> UC1
+Patient --> UC2
+Patient --> UC3
+Patient --> UC4
+Patient --> UC5
+
+' === DOCTOR CONNECTIONS ===
+Doctor --> UC6
+Doctor --> UC7
+
+' === ADMINISTRATOR CONNECTIONS ===
+Admin --> UC8
+Admin --> UC9
+Admin --> UC10
+Admin --> UC11
+Admin --> UC12
+
+' === RELATIONSHIPS ===
+UC12 ..> UC13 : <<include>>
+UC12 ..> UC14 : <<include>>
+UC12 ..> UC15 : <<include>>
+
+UC3 ..> UC16 : <<trigger>>
+
+@enduml
+

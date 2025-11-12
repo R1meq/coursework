@@ -1,0 +1,97 @@
+@startuml "Database Schema - Online Doctor Appointment System"
+skinparam linetype ortho
+
+' === USERS ===
+entity "User" as User {
+  * id : BIGINT <<PK>>
+  --
+  * firstName : VARCHAR(100)
+  * lastName : VARCHAR(100)
+  middleName : VARCHAR(100)
+  * email : VARCHAR(255) <<unique>>
+  * phoneNumber : VARCHAR(20)
+  * password : VARCHAR(255)
+  * role : ENUM(PATIENT, DOCTOR, ADMIN)
+  * createdAt : TIMESTAMP
+  * updatedAt : TIMESTAMP
+}
+
+entity "Patient" as Patient {
+  * id : BIGINT <<PK, FK>>
+  --
+  * dateOfBirth : DATE
+  address : VARCHAR(500)
+}
+
+entity "Doctor" as Doctor {
+  * id : BIGINT <<PK, FK>>
+  --
+  * licenseNumber : VARCHAR(50) <<unique>>
+  experience : INT
+  education : TEXT
+  workingHoursStart : TIME
+  workingHoursEnd : TIME
+}
+
+entity "Administrator" as Administrator {
+  * id : BIGINT <<PK, FK>>
+  --
+  accessLevel : INT
+}
+
+' === SPECIALIZATION ===
+entity "Specialization" as Specialization {
+  * id : BIGINT <<PK>>
+  --
+  * name : VARCHAR(100) <<unique>>
+  description : TEXT
+}
+
+' === DOCTOR-SPECIALIZATION (Many-to-Many) ===
+entity "DoctorSpecialization" as DoctorSpecialization {
+  * id : BIGINT <<PK>>
+  --
+  * doctorId : BIGINT <<FK>>
+  * specializationId : BIGINT <<FK>>
+}
+
+' === APPOINTMENT ===
+entity "Appointment" as Appointment {
+  * id : BIGINT <<PK>>
+  --
+  * patientId : BIGINT <<FK>>
+  * doctorId : BIGINT <<FK>>
+  * appointmentDateTime : TIMESTAMP
+  * status : ENUM(SCHEDULED, COMPLETED, CANCELLED)
+  notes : TEXT
+  createdAt : TIMESTAMP
+  cancelledAt : TIMESTAMP
+  cancellationReason : TEXT
+}
+
+' === NOTIFICATION ===
+entity "Notification" as Notification {
+  * id : BIGINT <<PK>>
+  --
+  * appointmentId : BIGINT <<FK>>
+  * type : ENUM(EMAIL, SMS)
+  * recipientContact : VARCHAR(255)
+  * message : TEXT
+  sentAt : TIMESTAMP
+  status : ENUM(PENDING, SENT, FAILED)
+}
+
+' === RELATIONSHIPS ===
+User ||--o| Patient : "extends"
+User ||--o| Doctor : "extends"
+User ||--o| Administrator : "extends"
+
+Patient ||--o{ Appointment : "creates"
+Doctor ||--o{ Appointment : "handles"
+
+Doctor ||--o{ DoctorSpecialization : "has"
+Specialization ||--o{ DoctorSpecialization : "categorizes"
+
+Appointment ||--o{ Notification : "triggers"
+
+@enduml

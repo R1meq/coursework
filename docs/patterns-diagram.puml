@@ -1,0 +1,141 @@
+@startuml Design Patterns Overview
+
+!define PATTERN_COLOR #E8F4F8
+!define INTERFACE_COLOR #FFE6CC
+!define CONCRETE_COLOR #D5E8D4
+
+package "1. STRATEGY PATTERN" PATTERN_COLOR {
+    interface NotificationStrategy {
+        + send(recipient, subject, message): boolean
+        + getType(): String
+    }
+    
+    class EmailNotificationStrategy {
+        + send(): boolean
+        + getType(): String
+    }
+    
+    class SMSNotificationStrategy {
+        + send(): boolean
+        + getType(): String
+    }
+    
+    class NotificationContext {
+        - strategies: Map<NotificationType, NotificationStrategy>
+        + sendNotification(notification): boolean
+    }
+    
+    NotificationStrategy <|.. EmailNotificationStrategy : implements
+    NotificationStrategy <|.. SMSNotificationStrategy : implements
+    NotificationContext --> NotificationStrategy : uses
+}
+
+package "2. OBSERVER PATTERN" PATTERN_COLOR {
+    class AppointmentService {
+        - observers: List<AppointmentObserver>
+        + registerObserver(observer)
+        + bookAppointment()
+        + cancelAppointment()
+        + confirmAppointment()
+        - notifyAppointmentCreated()
+        - notifyAppointmentCancelled()
+        - notifyAppointmentConfirmed()
+    }
+    
+    interface AppointmentObserver {
+        + onAppointmentCreated(appointment)
+        + onAppointmentCancelled(appointment)
+        + onAppointmentConfirmed(appointment)
+    }
+    
+    class NotificationObserver {
+        + onAppointmentCreated()
+        + onAppointmentCancelled()
+        + onAppointmentConfirmed()
+    }
+    
+    AppointmentService --> AppointmentObserver : notifies
+    AppointmentObserver <|.. NotificationObserver : implements
+}
+
+package "3. FACTORY PATTERN" PATTERN_COLOR {
+    class ReportFactory {
+        + createAppointmentReport(): AppointmentReport
+        + createDoctorWorkloadReport(): DoctorWorkloadReport
+        + createPatientGrowthReport(): PatientGrowthReport
+    }
+    
+    class AppointmentReport
+    class DoctorWorkloadReport
+    class PatientGrowthReport
+    
+    ReportFactory ..> AppointmentReport : creates
+    ReportFactory ..> DoctorWorkloadReport : creates
+    ReportFactory ..> PatientGrowthReport : creates
+}
+
+package "4. TEMPLATE METHOD PATTERN" PATTERN_COLOR {
+    abstract class Report<TRaw, TProcessed, TResult> {
+        # startDate: LocalDate
+        # endDate: LocalDate
+        + {final} generateReport(): TResult
+        # {abstract} fetchData(): TRaw
+        # {abstract} processData(rawData): TProcessed
+        # {abstract} formatReport(processedData): TResult
+        - validateDates()
+    }
+    
+    class AppointmentReport {
+        + fetchData(): AppointmentRawData
+        + processData(): AppointmentProcessedData
+        + formatReport(): AppointmentReportDTO
+    }
+    
+    class DoctorWorkloadReport {
+        + fetchData(): DoctorWorkloadRawData
+        + processData(): List<DoctorWorkloadDTO>
+        + formatReport(): List<DoctorWorkloadDTO>
+    }
+    
+    class PatientGrowthReport {
+        + fetchData(): PatientGrowthRawData
+        + processData(): PatientGrowthProcessedData
+        + formatReport(): PatientGrowthDTO
+    }
+    
+    Report <|-- AppointmentReport : extends
+    Report <|-- DoctorWorkloadReport : extends
+    Report <|-- PatientGrowthReport : extends
+}
+
+' Pattern Interactions
+NotificationObserver --> NotificationContext : uses
+ReportFactory ..> Report : creates
+
+note right of NotificationContext
+  Strategy Pattern:
+  Selects Email or SMS
+  strategy based on
+  notification type
+end note
+
+note right of AppointmentService
+  Observer Pattern:
+  Notifies observers when
+  appointments change
+end note
+
+note right of ReportFactory
+  Factory Pattern:
+  Creates different
+  report types
+end note
+
+note right of Report
+  Template Method Pattern:
+  Defines algorithm skeleton,
+  subclasses implement steps
+end note
+
+@enduml
+
